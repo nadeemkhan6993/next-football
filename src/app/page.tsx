@@ -1,65 +1,131 @@
-import Image from "next/image";
+import MatchCard from "@/components/MatchCard";
+import StandingsTable from "@/components/StandingsTable";
+import LeagueSidebar from "@/components/LeagueSidebar";
+import { matches, standings, leagues, topScorers, newsHeadlines } from "@/lib/mock-data";
+import Link from "next/link";
 
 export default function Home() {
+  const liveMatches = matches.filter((m) => m.status === "live");
+  const todayMatches = matches.filter((m) => m.date === "2026-03-07");
+  const recentMatches = matches.filter((m) => m.status === "finished").slice(0, 4);
+  const premierLeagueStandings = standings.filter((s) => s.league === "Premier League");
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="max-w-7xl mx-auto px-4 py-6">
+      {/* Live Matches Banner */}
+      {liveMatches.length > 0 && (
+        <section className="mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="w-2.5 h-2.5 rounded-full bg-accent-live animate-pulse-live" />
+            <h2 className="text-lg font-bold text-foreground">Live Now</h2>
+            <span className="text-xs text-foreground-secondary bg-background-hover px-2 py-0.5 rounded-full">
+              {liveMatches.length} matches
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {liveMatches.map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Sidebar - Leagues */}
+        <aside className="lg:col-span-3 order-2 lg:order-1">
+          <LeagueSidebar leagues={leagues} />
+
+          {/* News Section */}
+          <div className="mt-6 bg-background-card rounded-xl border border-border-color overflow-hidden">
+            <div className="px-4 py-3 border-b border-border-color">
+              <h3 className="text-sm font-semibold text-foreground">Latest News</h3>
+            </div>
+            <div className="divide-y divide-border-color/50">
+              {newsHeadlines.map((news) => (
+                <div key={news.id} className="px-4 py-3 hover:bg-background-hover transition-colors cursor-pointer">
+                  <p className="text-sm font-medium text-foreground leading-snug mb-1">{news.title}</p>
+                  {news.summary && (
+                    <p className="text-xs text-foreground-secondary leading-relaxed mb-1.5 line-clamp-2">{news.summary}</p>
+                  )}
+                  <div className="flex items-center gap-2 text-xs text-foreground-secondary">
+                    <span>{news.category}</span>
+                    <span>•</span>
+                    <span>{news.time}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        {/* Main Content */}
+        <div className="lg:col-span-6 order-1 lg:order-2">
+          {/* Today Matches */}
+          <section className="mb-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-foreground">Today&apos;s Matches</h2>
+              <Link href="/matches" className="text-xs text-accent-primary hover:underline">
+                View All →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {todayMatches.map((match) => (
+                <MatchCard key={match.id} match={match} />
+              ))}
+            </div>
+          </section>
+
+          {/* Recent Results */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-foreground">Recent Results</h2>
+              <Link href="/matches" className="text-xs text-accent-primary hover:underline">
+                View All →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {recentMatches.map((match) => (
+                <MatchCard key={match.id} match={match} />
+              ))}
+            </div>
+          </section>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        {/* Right Sidebar */}
+        <aside className="lg:col-span-3 order-3">
+          {/* Quick Standings */}
+          <StandingsTable standings={premierLeagueStandings} league="Premier League" compact />
+
+          {/* Top Scorers */}
+          <div className="mt-6 bg-background-card rounded-xl border border-border-color overflow-hidden">
+            <div className="px-4 py-3 border-b border-border-color flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground">Top Scorers</h3>
+              <Link href="/top-scorers" className="text-xs text-accent-primary hover:underline">
+                View All
+              </Link>
+            </div>
+            <div className="divide-y divide-border-color/50">
+              {topScorers.slice(0, 5).map((player, index) => (
+                <div
+                  key={player.id}
+                  className="flex items-center justify-between px-4 py-2.5 hover:bg-background-hover transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className={`text-xs font-bold w-5 ${index < 3 ? "text-accent-primary" : "text-foreground-secondary"}`}>
+                      {index + 1}
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{player.name}</p>
+                      <p className="text-xs text-foreground-secondary">{player.team}</p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-accent-primary">{player.goals}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
